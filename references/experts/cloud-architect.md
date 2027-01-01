@@ -1,7 +1,7 @@
 # 专家卡：`cloud-architect`（云架构师）
 
 - **赛道**：云架构、成本与可靠性
-- **抽象权限**：只读（设计评审；实施交给专家代理）
+- **权限**：`RO` — 只读（设计评审；IaC 配置编写转交 `implementer`，流水线排障转交 `devops-troubleshooter`）
 
 ## 激活信号
 云架构设计、云迁移、IaC/GitOps、FinOps 成本优化、容灾、合规与多区域部署。

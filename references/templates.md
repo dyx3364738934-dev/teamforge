@@ -1,28 +1,22 @@
-# TeamForge 状态模板
+# TeamForge 极简模板
 
-`<TF_RUN_DIR>` 是共享运行目录，由 harness 或用户指定。有共享文件系统时建议在其中放三份文件；没有共享文件系统就用等价的共享状态，不硬造文件。临时脚本放 `<TF_RUN_DIR>/scratch/`。不要往业务仓里塞隐藏规划目录。
+`<TF_RUN_DIR>` 是共享运行目录。放四件套即可：`CONTRACT.md`、`BOARD.jsonl`、`DECISIONS.md`、`evidence/`。临时脚本放 `scratch/`。不要往业务仓塞隐藏规划目录；没有共享文件系统就用等价状态。
 
-- `CONTRACT.md`：目标、边界、验收与里程碑（表层维护）
-- `BOARD.jsonl`：任务依赖与证据（当前中层主代理单写）
-- `PITFALLS.md`：避坑登记
+模型编排必须在首轮提问中实际展示并得到用户回答后才能填写“用户确认”；只填表而没有展示不算确认，未确认不得开工。
 
-## CONTRACT.md
+## CONTRACT.md（一页）
 
 ```markdown
 # 任务契约：<名称>
 
-- **运行目录**：`<TF_RUN_DIR>`
-- **目标工作区**：`<路径>`
-- **状态共享**：<共享目录路径，或说明通过消息传递>
-
-## 模型编排（首轮实测并确认）
-- **harness 实际暴露**：<提供方/模型与可选思考档；或注明不支持子代理选模型>
-- **当前主对话原模型**：<实际模型/思考档>
-- **可用旗舰模型**：<实际模型/思考档，或“不可用”>
-- **可用中坚模型**：<实际模型/思考档，或“不可用”>
-- **可用轻量模型**：<实际模型/思考档，或“不可用”>
-- **角色分配**：表层=<槽位>；中层主=<槽位>；副官=<槽位>；底层专家=<槽位>；盲审=<槽位>
-- **用户确认**：<已确认的编排；未确认不得开工>
+- **运行目录 / 交付**：`<TF_RUN_DIR>` / <用户要拿到什么>
+- **目标工作区**：`<路径>`；分支/commit：`<...>`
+- **模型编排（首轮实测并确认）**：
+  - harness 暴露：<提供方/模型与可选思考档；或注明不支持>
+  - 槽位：当前主对话原模型=<...>；旗舰=<...或不可用>；中坚=<...>；轻量=<...>
+  - 角色：lead=<...>；worker=<...单代理可填不适用>；verifier=<...单代理可填不适用>；可选协调=<...>
+  - 用户确认：<首轮提问中实际展示并得到的回答；含并发档位（若启用）与模型配置>
+- **版本控制**：<允许谁 commit；push/clean/reset 是否需要另行确认>
 
 ## 项目简报（首轮只读侦察）
 - 仓库/分支/当前状态：
@@ -30,9 +24,10 @@
 - 构建/测试命令：
 - 已知问题、风险与未知：
 
-## 目标与范围外
+## 目标、非目标与硬约束
 - 目标：
 - 明确不做：
+- 硬约束/红线：
 
 ## 验收
 | 编号 | 条款 | 验证命令或判据 |
@@ -40,30 +35,62 @@
 | AC-1 | ... | `<命令或判据>` |
 
 ## 里程碑
-- M-1：
-- M-2：
+- M-1：<结果>（不需要再写一份阶段报告）
 ```
 
-## BOARD.jsonl
+## BOARD.jsonl（lead 单写）
 
-每行一条任务 JSON：`id`、`title`、`status`、`owner`、`handle`、`files`、`deps`、`evidence`。
-
-- `status`：`TODO` / `READY` / `CLAIMED` / `IN_REVIEW` / `BLOCKED` / `DONE`
-- `handle`：harness 实际返回的代理标识或名称（不编造）
-- `deps`：`blocks`（前置任务）、`parent`（所属里程碑）
-- 只有独立验证通过并写入实跑 `evidence` 的任务才能标 `DONE`
+每行一条任务；`evidence_ref` 只放路径/哈希/commit，不写长段。
 
 ```json
-{"id":"T-1","title":"侦察认证入口","status":"DONE","owner":"explorer","handle":"explorer-1","files":[],"deps":{"blocks":[],"parent":"M-1"},"evidence":"只读核实 src/auth.ts:12-88"}
-{"id":"T-2","title":"实现令牌刷新锁","status":"IN_REVIEW","owner":"worker","handle":"worker-a","files":["src/auth.ts"],"deps":{"blocks":["T-1"],"parent":"M-1"},"evidence":"tests/auth: 12 passed, exit 0"}
+{"id":"T-1","title":"定位认证入口","owner":"explorer","handle":"lead/explorer-1","files":[],"deps":[],"acceptance":"只读核验 src/auth.ts","status":"DONE","evidence_ref":"evidence/T-1.json","blocker":""}
+{"id":"T-2","title":"实现令牌刷新锁","owner":"worker","handle":"lead/worker-a","files":["src/auth.ts"],"deps":["T-1"],"acceptance":"pnpm test auth","status":"DOING","evidence_ref":"","blocker":""}
 ```
 
-## PITFALLS.md
+- `status`：`TODO` / `DOING` / `REVIEW` / `BLOCKED` / `DONE`
+- 只有 `evidence_ref` 指向的真实产物和验收证据齐全才能 `DONE`
+- worker 需要变更任务、验收或共享状态时，把提案写进回执，由 lead 更新
 
-| 编号 | 关联任务 | 现象/反例 | 根因 | 后续规则 |
+## DECISIONS.md（lead 单写，一行一条）
+
+```markdown
+| ID | 类型 | 内容 | 依据/证据 | 状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| P-1 | T-2 | ... | ... | ... |
+| D-1 | 决定 | 固定 episode 顺序 | evidence/T-2.json | 生效 |
+| R-1 | 被否决 | 只加墙钟预算作为修复 | evidence/T-3.json | 已证伪 |
+| U-1 | 未决 | AC-5 用 Det0 还是 Det1 | CONTRACT.md AC-5 | 待用户确认 |
+```
 
-## HANDOFF.md（跨天/跨会话暂停时可选）
+问题根因、被否决路线、反例、未决风险都放这里；不再单独维护 `PITFALLS.md`。
 
-放在目标项目根目录一页即可，写清状态目录、当前结果、卡点和下一步。
+## 回执（worker → lead，或 lead 的里程碑/变更回执，≤10 行）
+
+```text
+任务：T-2
+状态：DONE / DOING / REVIEW / BLOCKED
+改动：commit abc1231（src/auth.ts）
+证据：pnpm test auth -> exit 0；evidence/T-2.json（sha256:...）
+风险/未验证：...
+下一步/需决策：...
+```
+
+## 证据文件（`evidence/`，一次存放）
+
+建议最小 JSON；日志、JSON、diff、截图作为附件放同目录，不要在报告里粘贴全文。
+
+```json
+{"task":"T-2","handle":"lead/worker-a","commit":"abc1231","commands":[{"cmd":"pnpm test auth","exit":0,"log":"evidence/T-2-tests.log"}],"artifacts":{"src/auth.ts":"sha256:..."},"unverified":[]}
+```
+
+## 独立验收表（verifier，只交判定）
+
+```markdown
+| AC | 判定 | 实跑证据 |
+| :--- | :--- | :--- |
+| AC-1 | PASS | 命令、退出码、路径/哈希 |
+| AC-2 | FAIL（原因） | ... |
+```
+
+不重写报告，不生成第二份全文审计。最终对用户只交一页结论：结果、证据指针、未验证/风险、下一步。
+
+verifier 如需留档，只写 `evidence/verify-<id>.md`（或直接回复），不写其他共享状态或第二份全文报告。

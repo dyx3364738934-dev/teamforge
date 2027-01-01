@@ -35,4 +35,6 @@ git clone https://github.com/dyx3364738934-dev/teamforge.git ~/.dsh/skills/teamf
 
 ## 来源与许可
 
+本仓库主体内容采用 **MIT-NC**（MIT Non-Commercial License），见 [LICENSE](LICENSE)。这是基于 MIT 的源码可用非商业许可，不是 OSI 认证的开源许可；商业使用需另行取得授权。
+
 12 张专家卡改编自 [wshobson/agents](https://github.com/wshobson/agents)（MIT License），归属与完整许可文本见 [references/experts/NOTICE.md](references/experts/NOTICE.md)。其余专家卡与主体内容为该仓库作者编写。

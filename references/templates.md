@@ -1,6 +1,6 @@
 # TeamForge 极简模板
 
-`<TF_RUN_DIR>` 是共享运行目录。放四件套即可：`CONTRACT.md`、`BOARD.jsonl`、`DECISIONS.md`、`evidence/`。临时脚本放 `scratch/`。不要往业务仓塞隐藏规划目录；没有共享文件系统就用等价状态。
+`<TF_RUN_DIR>` 是共享运行目录。放四件套即可：`CONTRACT.md`（表层维护）、`BOARD.jsonl`、`DECISIONS.md`（当前中层主代理单写）、`evidence/`。临时脚本放 `scratch/`。不要往业务仓塞隐藏规划目录；没有共享文件系统就用等价状态。
 
 模型编排必须在首轮提问中实际展示并得到用户回答后才能填写“用户确认”；只填表而没有展示不算确认，未确认不得开工。
 
@@ -14,7 +14,7 @@
 - **模型编排（首轮实测并确认）**：
   - harness 暴露：<提供方/模型与可选思考档；或注明不支持>
   - 槽位：当前主对话原模型=<...>；旗舰=<...或不可用>；中坚=<...>；轻量=<...>
-  - 角色：lead=<...>；worker=<...单代理可填不适用>；verifier=<...单代理可填不适用>；可选协调=<...>
+  - 角色：表层=<...>；中层主=<...>；worker=<...（可按需不派）>；verifier=<...（可按需不派）>
   - 用户确认：<首轮提问中实际展示并得到的回答；含并发档位（若启用）与模型配置>
 - **版本控制**：<允许谁 commit；push/clean/reset 是否需要另行确认>
 
@@ -38,20 +38,20 @@
 - M-1：<结果>（不需要再写一份阶段报告）
 ```
 
-## BOARD.jsonl（lead 单写）
+## BOARD.jsonl（当前中层主代理单写）
 
 每行一条任务；`evidence_ref` 只放路径/哈希/commit，不写长段。
 
 ```json
-{"id":"T-1","title":"定位认证入口","owner":"explorer","handle":"lead/explorer-1","files":[],"deps":[],"acceptance":"只读核验 src/auth.ts","status":"DONE","evidence_ref":"evidence/T-1.json","blocker":""}
-{"id":"T-2","title":"实现令牌刷新锁","owner":"worker","handle":"lead/worker-a","files":["src/auth.ts"],"deps":["T-1"],"acceptance":"pnpm test auth","status":"DOING","evidence_ref":"","blocker":""}
+{"id":"T-1","title":"定位认证入口","owner":"explorer","handle":"m1-lead/explorer-1","files":[],"deps":[],"acceptance":"只读核验 src/auth.ts","status":"DONE","evidence_ref":"evidence/T-1.json","blocker":""}
+{"id":"T-2","title":"实现令牌刷新锁","owner":"worker","handle":"m1-lead/worker-a","files":["src/auth.ts"],"deps":["T-1"],"acceptance":"pnpm test auth","status":"DOING","evidence_ref":"","blocker":""}
 ```
 
 - `status`：`TODO` / `DOING` / `REVIEW` / `BLOCKED` / `DONE`
 - 只有 `evidence_ref` 指向的真实产物和验收证据齐全才能 `DONE`
-- worker 需要变更任务、验收或共享状态时，把提案写进回执，由 lead 更新
+- worker 需要变更任务、验收或共享状态时，把提案写进回执，由当前中层主代理更新
 
-## DECISIONS.md（lead 单写，一行一条）
+## DECISIONS.md（当前中层主代理单写，一行一条）
 
 ```markdown
 | ID | 类型 | 内容 | 依据/证据 | 状态 |
@@ -63,7 +63,7 @@
 
 问题根因、被否决路线、反例、未决风险都放这里；不再单独维护 `PITFALLS.md`。
 
-## 回执（worker → lead，或 lead 的里程碑/变更回执，≤10 行）
+## 回执（worker → 中层主；中层主 → 表层；≤10 行）
 
 ```text
 任务：T-2
@@ -79,7 +79,7 @@
 建议最小 JSON；日志、JSON、diff、截图作为附件放同目录，不要在报告里粘贴全文。
 
 ```json
-{"task":"T-2","handle":"lead/worker-a","commit":"abc1231","commands":[{"cmd":"pnpm test auth","exit":0,"log":"evidence/T-2-tests.log"}],"artifacts":{"src/auth.ts":"sha256:..."},"unverified":[]}
+{"task":"T-2","handle":"m1-lead/worker-a","commit":"abc1231","commands":[{"cmd":"pnpm test auth","exit":0,"log":"evidence/T-2-tests.log"}],"artifacts":{"src/auth.ts":"sha256:..."},"unverified":[]}
 ```
 
 ## 独立验收表（verifier，只交判定）

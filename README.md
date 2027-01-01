@@ -27,7 +27,7 @@ git clone https://github.com/dyx3364738934-dev/teamforge.git ~/.dsh/skills/teamf
 
 ## 内容
 
-- `SKILL.md` — 入口、用量声明、启用前置、三层职责、稀疏专家池索引
+- `SKILL.md` — 入口、用量声明、启用前置、首轮侦察、对齐协议、三层职责、稀疏专家池索引
 - `references/core-roles.md` — 通用角色卡
 - `references/templates.md` — CONTRACT / BOARD / PITFALLS / HANDOFF 模板
 - `references/experts/` — 30 张专家卡

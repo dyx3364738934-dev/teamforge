@@ -1,6 +1,6 @@
 # 来源与许可
 
-以下专家卡改编自 [wshobson/agents](https://github.com/wshobson/agents)（MIT License）。原仓库是 Claude Code 插件格式；本目录只保留角色定位、权限边界与工作原则，删除了 Claude 专属的 `tools` / `model` 字段和工具指令，压缩成通用专家卡。
+以下专家卡改编自 [wshobson/agents](https://github.com/wshobson/agents)（MIT License），保留原 MIT 许可；该许可不受 TeamForge 仓库主体 MITNC-1.0 排除条款影响。原仓库是 Claude Code 插件格式；本目录只保留角色定位、权限边界与工作原则，删除了 Claude 专属的 `tools` / `model` 字段和工具指令，压缩成通用专家卡。
 
 - `backend-architect.md` ← `plugins/backend-development/agents/backend-architect.md`
 - `frontend-developer.md` ← `plugins/multi-platform-apps/agents/frontend-developer.md`

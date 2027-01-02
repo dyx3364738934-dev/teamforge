@@ -10,7 +10,7 @@
                           └─ AUDIT（独立只读督察）───────▶ 直报对话代理（不经主代理裁决）
 ```
 
-默认普通对话不启用 TeamForge（小修、问答、单步任务直接由当前会话处理）。需要“主代理 + 稀疏专家群”承担复杂工程主线或用户显式指定时启用。并发档位默认 `癫狂`（取宿主整棵树并发上限 $N$），预算有限可切换 `2-3 路轻量`。完整协议、防死锁配额公式、32 专家路由表与停机门禁见 [SKILL.md](SKILL.md)。
+默认普通对话不启用 TeamForge（小修、问答、单步任务直接由当前会话处理）。需要“主代理 + 稀疏专家群”承担复杂工程主线或用户显式指定时启用。并发档位默认 `癫狂`（取宿主整棵树并发上限 $N$），预算有限可切换 `2-3 路轻量`。完整协议、防死锁配额公式与停机门禁见 [SKILL.md](SKILL.md)，32 专家分组路由表独立置于 [references/experts/INDEX.md](references/experts/INDEX.md)（仅主代理开工时按需读取，不占根会话上下文）。
 
 ## 为什么需要这套协议（解决多代理实战五大顽疾）
 
@@ -45,8 +45,9 @@ git clone https://github.com/dyx3364738934-dev/teamforge.git ~/.dsh/skills/teamf
 
 ## 仓库结构
 
-- [SKILL.md](SKILL.md)：协议本体（四条硬不变量、L0–L2 中继、角色边界、防死锁配额公式、副代理双形态闭环、32 专家池路由表）
+- [SKILL.md](SKILL.md)：协议本体（四条硬不变量、L0–L2 中继、角色边界、防死锁配额公式、副代理双形态闭环、主代理里程碑换棒与收口强制督察）
 - [references/templates.md](references/templates.md)：首轮初始表单、任务卡、短回执、双形态 A/B 提案与带防失忆锚点的单页 `TASKS.md` 骨架
+- [references/experts/INDEX.md](references/experts/INDEX.md)：32 专家分组路由表与易混分流（仅主代理按需读取）
 - `references/experts/`：32 张按需加载的稀疏专家角色卡（20 张原创原生卡 + 12 张社区 MIT 改编卡）
 - [references/experts/NOTICE.md](references/experts/NOTICE.md)：第三方 MIT 改编专家卡文件清单与原许可证全文
 - [LICENSE](LICENSE)：仓库主体许可文本

@@ -37,7 +37,7 @@ TeamForge 是架在 harness 原生会话与子代理之上的一层职责、资�
 - **副代理（隐形支路，原生子代理）**：由对话代理直派，独立于主线与专家组，保留宿主原生系统提示、工具与完整行动自由度。派发时必须显式指定以下两种形态之一（运行期不混用）：
   - **`PROPOSAL`（探索/改动/方案支路）**：事前不通知主线。涉及代码修改时必须在独立分支/worktree 或补丁中隔离作业，**严禁直接写入主线工作区**；完成后向主代理提交 A/B 提案。
   - **`AUDIT`（独立督察/只读核查支路）**：`RO`（如需独立复测须遵守独占物理车道锁），专门核查主线数据真伪、口径一致性与红线遵守情况；**结果直报对话代理，绝不交由被审查的主代理做 A/B 裁决**。
-- **专家代理群（主代理调度）**：各自独立上下文，按主线任务卡与下方专家表执行，与副代理无任务交互。卡片内的“记入/写入任务单”均为向主代理回执提案，由主代理单写落盘。
+- **专家代理群（主代理调度）**：各自独立上下文，按主线任务卡与 [references/experts/INDEX.md](./references/experts/INDEX.md) 路由执行，与副代理无任务交互。卡片内的“记入/写入任务单”均为向主代理回执提案，由主代理单写落盘。
 
 ## 首轮对齐
 1. **模型枚举与四槽位**：
@@ -69,50 +69,8 @@ TeamForge 是架在 harness 原生会话与子代理之上的一层职责、资�
   - 主代理回 **`B`**（驳回）：副代理自行清理隔离分支/补丁并回报 `DROPPED`，主代理可只读核对 `git status` 确认主线零残留。
 - **`AUDIT` 督察闭环与收口必检**：`AUDIT` 副代理将核验台账直报对话代理；若抓到主线数据污染（如无锁并发跑基准）、口径偷换或越权改码，由对话代理直接向主代理下发纠偏/重跑指令（触及五类停机条件时上报用户）。凡涉及业务代码改动或定量指标宣称的主线任务，在向用户宣告最终交付前，对话代理**必须**派一次短平快 `AUDIT` 副代理（仅当用户显式免审时跳过），独立核验关键验收命令退出码、产物指纹与 `git status` 零脏污；未过检则退回主代理修复后再审。
 
-## 稀疏专家池（32 角色，主代理按需调度）
-主代理根据任务信号直接按表选角派发，仅在需细化行为约束时让子代理读取对应卡片（`references/experts/<name>.md`）。权限枚举：`CTL-W` 受控写指派业务/测试文件；`TMP-W` 禁改业务源码、仅限临时目录写探针/解包/跑批；`RO` 纯只读分析评审。
-
-| 分组 | 专家 | 权限 | 何时用 |
-| :--- | :--- | :--- | :--- |
-| **实现与合入** | `implementer` | `CTL-W` | 通用核心业务源码、算法、后端服务、系统模块与 CLI 的实现及局部单测自证 |
-| | `swarm-expander` | `CTL-W` | 多个文件零重叠、天然可并行的独立模块或代码切片批量展开 |
-| | `combiner` | `CTL-W` | 并行分支/切片或副代理 `A` 批准补丁的合入、接口对齐与跨模块回归 |
-| | `frontend-developer` | `CTL-W` | 前端组件、布局、客户端状态、SSR/CSR 边界、性能与可访问性实现 |
-| | `ai-engineer` | `CTL-W` | LLM/RAG/Agent 链路、工具调用、模型路由实现与离线评测体系 |
-| | `blackbox-decoupler` | `CTL-W` | 强耦合老模块动刀改造：先补表征测试锁死外部行为，再切防腐接缝渐进替换 |
-| | `perf-optimizer` | `CTL-W` | 已锁定瓶颈且有量化基准的加速/降延迟/降内存（快内环代理尺 + 慢外环保真门禁） |
-| | `test-automator` | `CTL-W` | 编写自动化单测/集成/E2E 测试代码、测试脚手架与 CI 质量门禁 |
-| **实测与取证** | `qa-runner` | `TMP-W` | 独占车道跑无头测试套件、基准矩阵、A/B 对照跑批、定量指标采集与回归核验 |
-| | `browser-verifier` | `TMP-W` | Web 页面真实浏览器渲染、交互流转、DOM/控制台报错与网络请求端到端实测 |
-| | `challenger` | `TMP-W` | 复杂不变量、边界值、解析器、状态机的对抗压测与反例击穿探针 |
-| | `debugger` | `TMP-W` | 代码级竞态、死锁、内存泄漏、偶发回归故障的最小复现与假设证伪取证 |
-| | `bottleneck-tracer` | `TMP-W` | 没报错但整体慢、卡顿、构建久或演进僵化，端到端采样倒推唯一主约束 |
-| | `reverse-engineer` | `TMP-W` | 原生二进制、托管程序集、Electron/ASAR 打包产物、私有协议与黑盒行为逆向解构 |
-| | `math-prover` | `TMP-W` | 数学定理证明、渐近复杂度/上界推导、形式不变量证明与数值反例证伪 |
-| **架构与规划** | `architect` | `RO` | 从零顶层架构、跨子系统迁移、公共接口契约与高成本不可逆技术权衡 |
-| | `backend-architect` | `RO` | 单后端服务与 API 契约、领域边界、幂等限流、认证授权与分布式可靠性设计 |
-| | `database-architect` | `RO` | 数据层选型、Schema 建模、索引约束、分区扩展、一致性与迁移兼容规划 |
-| | `cloud-architect` | `RO` | 云架构选型、网络/IAM 边界、IaC/GitOps、FinOps 成本估算与多区域容灾规划 |
-| | `kubernetes-architect` | `RO` | K8s 集群与多租户边界、工作负载、渐进发布、Service Mesh 与扩缩容治理设计 |
-| | `observability-engineer` | `RO` | SLI/SLO 定义、指标/结构化日志/链路追踪埋点方案、告警降噪与 runbook 设计 |
-| | `legacy-modernizer` | `RO` | 遗留系统与旧框架升级的分阶段迁移路线图、兼容层与回滚规划（不动代码） |
-| | `threat-modeling-expert` | `RO` | 新系统/上线前安全架构设计、信任边界梳理、STRIDE 与攻击树风险排序 |
-| **评审与治理** | `critic` | `RO` | 多文件改动、公共接口变更、核心业务逻辑的独立代码正确性与不变量评审 |
-| | `security-auditor` | `RO` | 已有代码/配置中的鉴权绕过、注入、路径穿越、凭据泄露与沙箱边界红队审计 |
-| | `database-optimizer` | `RO` | 慢查询、N+1、索引失效、锁竞争与执行计划诊断（改码交 `implementer`） |
-| | `devops-troubleshooter` | `RO` | 生产事故、部署/CI 失败、容器/网络/系统资源与消息队列运行故障排查 |
-| | `cross-model-reviewer` | `RO` | 调度不同模型家族对高风险方案/核心 diff 做异构盲区挑刺与零信任分诊 |
-| | `code-distiller` | `RO` | 交付收尾的架构级减法审查：揪出防御性注水、死代码与无谓包装层 |
-| | `doc-reviewer` | `RO` | 论文、RFC、技术设计稿的四维度核查（论据出处、逻辑闭环、完备性、无歧义） |
-| | `user-analyst` | `RO` | 站在真实终端用户动线审视需求痛点、砍掉技术自嗨并转化为端到端验收条款 |
-| | `skill-adapter` | `RO` | 盘点并挂载宿主已装外部技能或本机脚本工具，纳入主线统一验收契约 |
-
-**易混专家一句话分流**：
-- 跨子系统顶层契约找 `architect`；单后端服务/API 细化找 `backend-architect`；写业务代码找 `implementer`。
-- 搭测试代码/脚手架找 `test-automator`（`CTL-W`）；跑基准矩阵/无头 QA 采数据找 `qa-runner`（`TMP-W`）；测浏览器界面找 `browser-verifier`。
-- 只出遗留迁移规划找 `legacy-modernizer`（`RO`）；直接补表征测试切代码防腐层找 `blackbox-decoupler`（`CTL-W`）。
-- 查代码竞态/泄漏找 `debugger`；查容器/CI/线上环境故障找 `devops-troubleshooter`。
-- 审上线前架构威胁找 `threat-modeling-expert`；审现成代码漏洞找 `security-auditor`。
+## 稀疏专家池（32 角色，仅主代理按需读取）
+对话代理（根会话）不直接指挥专家群，**无需读取专家索引或角色卡**。主代理开工拆解任务时，再按需读取 [references/experts/INDEX.md](./references/experts/INDEX.md)（含 32 角色分组路由表、`CTL-W` / `TMP-W` / `RO` 权限分级与易混专家一句话分流），仅在需细化行为约束时让对应专家子代理读取 `references/experts/<name>.md`。
 
 ## 交接与精简输出
 - 默认用短消息交接（模板见 [references/templates.md](./references/templates.md)）。主线多步或并行时，主代理仅在运行目录维护**单页 `TASKS.md`**，**不建 `CONTRACT.md`、`BOARD.jsonl`、`DECISIONS.md`、`PITFALLS.md` 或多层报告/审计目录**。
@@ -121,5 +79,5 @@ TeamForge 是架在 harness 原生会话与子代理之上的一层职责、资�
 
 ## 参考
 - 交接与单页任务单模板：[references/templates.md](./references/templates.md)
-- 专家角色卡目录：`references/experts/`（第三方改编归属见 [references/experts/NOTICE.md](./references/experts/NOTICE.md)）
+- 32 角色稀疏专家池总索引（仅主代理读）：[references/experts/INDEX.md](./references/experts/INDEX.md)（第三方改编归属见 [references/experts/NOTICE.md](./references/experts/NOTICE.md)）
 - 仓库许可：[LICENSE](./LICENSE)
